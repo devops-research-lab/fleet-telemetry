@@ -1,53 +1,35 @@
 name: Publish Release
-
 on:
+  push: null
   workflow_dispatch:
     inputs:
       version_bump:
-        description: 'Version bump (major, minor, patch)'
+        description: Version bump (major, minor, patch)
         required: true
-        default: 'patch'
-
+        default: patch
 jobs:
   validate-input:
     runs-on: ubuntu-22.04
     steps:
-      - name: Validate input
-        id: validate
-        run: |
-          if [[ "${{ github.event.inputs.version_bump }}" != "major" && "${{ github.event.inputs.version_bump }}" != "minor" && "${{ github.event.inputs.version_bump }}" != "patch" ]]; then
-            echo "Invalid input for version_bump. Please provide 'major', 'minor', or 'patch'."
-            exit 1
-          fi
-
+    - name: Validate input
+      id: validate
+      run: "if [[ \"${{ github.event.inputs.version_bump }}\" != \"major\" && \"${{ github.event.inputs.version_bump\
+        \ }}\" != \"minor\" && \"${{ github.event.inputs.version_bump }}\" != \"patch\" ]]; then\n  echo\
+        \ \"Invalid input for version_bump. Please provide 'major', 'minor', or 'patch'.\"\n  exit 1\n\
+        fi\n"
   release:
     needs: validate-input
     runs-on: ubuntu-22.04
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - id: release
-        uses: rymndhng/release-on-push-action@v0.28.0
-        with:
-          bump_version_scheme: ${{ github.event.inputs.version_bump }}
-          use_github_release_notes: true
-          tag_prefix: v
-
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v4
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
-
-      - name: Login to Docker Hub
-        uses: docker/login-action@v4
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
-      - name: Build and push
-        uses: docker/build-push-action@v7
-        with:
-          platforms: linux/amd64,linux/arm64
-          push: true
-          tags: tesla/fleet-telemetry:latest,tesla/fleet-telemetry:${{ steps.release.outputs.version }}
+    - id: release
+      uses: rymndhng/release-on-push-action@v0.28.0
+      with:
+        bump_version_scheme: ${{ github.event.inputs.version_bump }}
+        use_github_release_notes: true
+        tag_prefix: v
+    - name: Set up QEMU
+      uses: docker/setup-qemu-action@v4
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v4
